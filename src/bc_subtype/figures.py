@@ -38,6 +38,14 @@ def load_metrics(results_dir):
     return pd.read_csv(Path(results_dir) / "metrics.tsv", sep="\t")
 
 
+def load_random_draws(draws_dir):
+    """Summary written by random_draws.py, indexed like summarize(); None if it was not run."""
+    path = Path(draws_dir) / "summary.tsv"
+    if not path.exists():
+        return None
+    return pd.read_csv(path, sep="\t").set_index(["panel", "classifier"])
+
+
 def summarize(metrics):
     """Mean and standard deviation of macro-F1 over the CV splits, per panel and classifier."""
     return metrics.groupby(["panel", "classifier"])["macro_f1"].agg(["mean", "std"])
@@ -62,8 +70,13 @@ def style_axis(ax):
     ax.set_axisbelow(True)
 
 
-def plot_performance_vs_size(metrics, out_dir):
+def plot_performance_vs_size(metrics, out_dir, draws=None):
     stats = summarize(metrics)
+    random_label = "Random genes"
+    if draws is not None:
+        # Random genes: use the mean over all draws instead of the single draw in metrics
+        stats.loc[draws.index, "mean"] = draws["mean"]
+        random_label = f"Random genes (mean of {int(draws['draws'].iloc[0])} draws, bar = range)"
     n_genes = int(metrics.loc[metrics["panel"] == "full", "input_genes"].iloc[0])
     first = CLASSIFIERS[0][0]
     n_splits = int(((metrics["panel"] == "full") & (metrics["classifier"] == first)).sum())
@@ -80,16 +93,24 @@ def plot_performance_vs_size(metrics, out_dir):
         # One line per selection method or control: mean with ±1 SD over the CV splits
         for prefix, label, color, marker, shift in LINES:
             rows = stats.loc[[(f"{prefix}_{size}", classifier) for size in SIZES]]
+            yerr, capsize = rows["std"], 0
+            if prefix == "random":
+                label = random_label
+                if draws is not None:
+                    # Bar from the worst to the best draw; caps tell it apart from the SD bars
+                    spread = draws.loc[rows.index]
+                    yerr = [rows["mean"] - spread["min"], spread["max"] - rows["mean"]]
+                    capsize = 3
             ax.errorbar(
                 [size * shift for size in SIZES],
                 rows["mean"],
-                yerr=rows["std"],
+                yerr=yerr,
                 color=color,
                 marker=marker,
                 markersize=6,
                 linewidth=2,
                 elinewidth=1,
-                capsize=0,
+                capsize=capsize,
                 label=label,
                 zorder=3,
             )
@@ -137,7 +158,7 @@ def plot_performance_vs_size(metrics, out_dir):
 
     # One shared legend, in reading order
     handles, labels = axes[0].get_legend_handles_labels()
-    order = [label for _, label, *_ in LINES] + [
+    order = [random_label if prefix == "random" else label for prefix, label, *_ in LINES] + [
         "PAM50 genes (50)",
         f"All {n_genes:,} genes",
         f"Within {MARGIN} of all genes",
@@ -152,7 +173,7 @@ def plot_performance_vs_size(metrics, out_dir):
         frameon=False,
         fontsize=9,
     )
-    fig.tight_layout()
+    fig.tight_layout(w_pad=4)
 
     path = Path(out_dir) / "fig1_macro_f1_vs_genes.png"
     fig.savefig(path, dpi=200, bbox_inches="tight")
@@ -426,11 +447,15 @@ def main():
     parser = argparse.ArgumentParser(description="Draw evaluation figures from a results directory")
     parser.add_argument("--results", default="results/final", help="Folder with metrics.tsv")
     parser.add_argument("--out", default="figures", help="Folder to save the figures in")
+    parser.add_argument(
+        "--random-draws", default="results/random_draws", help="Folder from random_draws.py"
+    )
     args = parser.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     metrics = load_metrics(args.results)
-    print(f"Saved {plot_performance_vs_size(metrics, out_dir)}")
+    draws = load_random_draws(args.random_draws)
+    print(f"Saved {plot_performance_vs_size(metrics, out_dir, draws)}")
     print(f"Saved {plot_confusion_matrices(args.results, metrics, out_dir)}")
     print(f"Saved {plot_per_class_f1(args.results, metrics, out_dir)}")
     fig4 = plot_paired_differences(args.results, out_dir)
