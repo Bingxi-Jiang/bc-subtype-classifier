@@ -69,6 +69,7 @@ An exact dependency snapshot for the validated Windows/Python 3.14 environment i
 - [Baseline definitions and evaluation protocol](docs/BASELINES.md)
 - [API examples and division of responsibilities](docs/HANDOFF.md)
 - [Reproduction and validation record](docs/VALIDATION.md)
+- [Evaluation: statistics, random control, tuning check and figures](docs/EVALUATION.md)
 - [Scientific sources and data terms](docs/REFERENCES.md)
 
 Kary owns ANOVA/L1 feature selection and gene stability analysis. Alan owns the final classification/evaluation workflow and visualizations. Their modules can consume `load_dataset`, reuse the committed fold design, and insert fitted selectors inside the provided pipelines. The current reference runner is an integration aid with fixed hyperparameters; it does not claim to complete their research work.
