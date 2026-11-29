@@ -4,6 +4,7 @@ Reads the per-split metrics written by `bc-subtype baseline ... --rankings ...` 
 fig1: macro-F1 versus number of selected genes, one panel per classifier.
 fig2: row-normalized confusion matrices for the reference and selected gene panels.
 fig3: F1 of each subtype versus number of selected genes.
+fig4: difference from the all-gene model with corrected 95% CIs.
 """
 
 import argparse
@@ -13,6 +14,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator
 
 SIZES = [10, 25, 50, 100, 500]
@@ -117,7 +119,7 @@ def plot_performance_vs_size(metrics, out_dir):
         ax.text(
             0,
             1.015,
-            f"Smallest panel within {MARGIN} of all genes: " + " · ".join(found),
+            f"Smallest panel whose mean is within {MARGIN}: " + " · ".join(found),
             transform=ax.transAxes,
             fontsize=9,
             color=MUTED,
@@ -322,6 +324,104 @@ def plot_per_class_f1(results_dir, metrics, out_dir, classifier="logistic_regres
     return path
 
 
+def plot_paired_differences(results_dir, out_dir):
+    path = Path(results_dir) / "paired_tests.tsv"
+    if not path.exists():
+        return None
+    table = pd.read_csv(path, sep="\t")
+    table = table[table["reference"] == "full"]
+    x_min, x_max = -0.15, 0.10
+
+    # One row per panel, (panel, row label, color, marker), from top to bottom
+    rows = [("pam50", "PAM50 genes (50)", PAM50_COLOR, "*")]
+    ys = [0]
+    for prefix, label, color, marker, _ in LINES:
+        name = label.split()[0]
+        rows += [(f"{prefix}_{size}", f"{name} {size}", color, marker) for size in SIZES]
+        start = ys[-1] + 2
+        ys += [start + i for i in range(len(SIZES))]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 6.2), sharey=True)
+    for ax, (classifier, title) in zip(axes, CLASSIFIERS):
+        style_axis(ax)
+        ax.yaxis.grid(False)
+        ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.axvspan(-MARGIN, 0, color=BAND, zorder=0, label=f"Within {MARGIN} of all genes")
+        ax.axvline(0, color=INK, linewidth=1.2, zorder=1, label="All genes (no difference)")
+
+        stats = table[table["classifier"] == classifier].set_index("panel")
+        for y, (panel, _, color, marker) in zip(ys, rows):
+            row = stats.loc[panel]
+            if row["mean_diff"] < x_min:
+                text = f" ◀ {row['mean_diff']:.2f}"
+                ax.text(x_min, y, text, color=MUTED, fontsize=8, va="center")
+                continue
+            ax.plot([row["ci_low"], row["ci_high"]], [y, y], color=color, linewidth=2, zorder=2)
+            # Filled marker = non-inferior (the whole CI is right of the band's left edge)
+            ax.plot(
+                row["mean_diff"],
+                y,
+                marker=marker,
+                markersize=12 if marker == "*" else 7,
+                color=color,
+                markerfacecolor=color if row["non_inferior"] else "white",
+                markeredgewidth=1.5,
+                zorder=3,
+            )
+
+        found = []
+        for prefix, label, *_ in LINES:
+            passed = [size for size in SIZES if stats.loc[f"{prefix}_{size}", "non_inferior"]]
+            found.append(f"{label.split()[0]} {passed[0] if passed else 'not reached'}")
+        ax.set_title(title, loc="left", fontsize=11, fontweight="bold", color=INK, pad=20)
+        ax.text(
+            0,
+            1.015,
+            "Smallest non-inferior panel: " + " · ".join(found),
+            transform=ax.transAxes,
+            fontsize=9,
+            color=MUTED,
+            va="bottom",
+        )
+        ax.set_xlim(x_min, x_max)
+        ax.set_xlabel("Macro-F1 minus all genes (corrected 95% CI)", color=MUTED)
+
+    axes[0].set_yticks(ys, [label for _, label, *_ in rows])
+    axes[0].invert_yaxis()
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles += [
+        Line2D([], [], color=MUTED, marker="o", linestyle="none", markersize=7),
+        Line2D(
+            [],
+            [],
+            color=MUTED,
+            marker="o",
+            linestyle="none",
+            markersize=7,
+            markerfacecolor="white",
+            markeredgewidth=1.5,
+        ),
+    ]
+    labels += ["Non-inferior", "Not shown to be non-inferior"]
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.06),
+        ncol=4,
+        frameon=False,
+        fontsize=9,
+    )
+    fig.tight_layout()
+
+    path = Path(out_dir) / "fig4_difference_from_all_genes.png"
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser(description="Draw evaluation figures from a results directory")
     parser.add_argument("--results", default="results/final", help="Folder with metrics.tsv")
@@ -333,6 +433,8 @@ def main():
     print(f"Saved {plot_performance_vs_size(metrics, out_dir)}")
     print(f"Saved {plot_confusion_matrices(args.results, metrics, out_dir)}")
     print(f"Saved {plot_per_class_f1(args.results, metrics, out_dir)}")
+    fig4 = plot_paired_differences(args.results, out_dir)
+    print(f"Saved {fig4}" if fig4 else "Skipped fig4: run `python -m bc_subtype.compare` first")
 
 
 if __name__ == "__main__":
