@@ -1,0 +1,16 @@
+gene_id	symbol	in_pam50	anova_top10_splits	Luminal A	Luminal B	Basal-like	HER2-enriched	highest	lowest
+155465	AGR3	False	25	0.533	0.455	-1.67	-0.899	Luminal A	Basal-like
+2099	ESR1	True	25	0.505	0.578	-1.611	-1.156	Luminal B	Basal-like
+2296	FOXC1	True	25	-0.238	-0.724	1.761	-0.508	Basal-like	Luminal B
+25803	SPDEF	False	25	0.392	0.359	-1.798	0.526	HER2-enriched	Basal-like
+3169	FOXA1	True	25	0.437	0.455	-1.941	0.309	Luminal B	Basal-like
+79083	MLPH	True	25	0.492	0.329	-1.857	0.092	Luminal A	Basal-like
+7494	XBP1	False	22	0.446	0.396	-1.767	0.02	Luminal A	Basal-like
+80129	C6orf97	False	22	0.515	0.445	-1.551	-1.018	Luminal A	Basal-like
+10551	AGR2	False	13	0.424	0.43	-1.758	0.053	Luminal B	Basal-like
+2625	GATA3	False	13	0.475	0.46	-1.67	-0.539	Luminal A	Basal-like
+23158	TBC1D9	False	11	0.496	0.407	-1.659	-0.565	Luminal A	Basal-like
+771	CA12	False	10	0.506	0.366	-1.669	-0.504	Luminal A	Basal-like
+222171	PRR15	False	5	0.433	0.359	-1.756	0.172	Luminal A	Basal-like
+80736	SLC44A4	False	3	0.473	0.272	-1.735	0.087	Luminal A	Basal-like
+27202	GPR77	False	1	0.532	0.377	-1.47	-1.129	Luminal A	Basal-like

@@ -1,0 +1,12 @@
+{
+  "cutoff_log2": 14.162946224212645,
+  "definition": "ERBB2 above the 95th percentile of Luminal A",
+  "fraction_high": {
+    "Luminal A": 0.050100200400801605,
+    "Luminal B": 0.1218274111675127,
+    "Basal-like": 0.023391812865497075,
+    "HER2-enriched": 0.717948717948718
+  },
+  "n_high": 109,
+  "share_of_high_that_are_her2_enriched": 0.5137614678899083
+}

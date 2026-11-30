@@ -1,0 +1,22 @@
+gene_id	symbol	in_pam50	l1_top25_splits	anova_top10_splits	Luminal A	Luminal B	Basal-like	HER2-enriched	highest	lowest
+3169	FOXA1	True	25	25	0.437	0.455	-1.941	0.309	Luminal B	Basal-like
+8914	TIMELESS	False	25	0	-0.428	0.842	0.156	0.272	Luminal B	Luminal A
+2099	ESR1	True	0	25	0.505	0.578	-1.611	-1.156	Luminal B	Basal-like
+79083	MLPH	True	25	25	0.492	0.329	-1.857	0.092	Luminal A	Basal-like
+7494	XBP1	False	24	22	0.446	0.396	-1.767	0.02	Luminal A	Basal-like
+155465	AGR3	False	8	25	0.533	0.455	-1.67	-0.899	Luminal A	Basal-like
+10200	MPHOSPH6	False	25	0	-0.355	-0.125	0.443	1.614	HER2-enriched	Luminal A
+2064	ERBB2	True	25	0	-0.001	-0.035	-0.758	1.758	HER2-enriched	Basal-like
+7783	ZP2	False	25	0	-0.173	-0.197	-0.063	1.744	HER2-enriched	Luminal B
+150622	LOC150622	False	24	0	-0.192	-0.309	0.186	1.599	HER2-enriched	Luminal B
+2539	G6PD	False	24	0	-0.255	0.072	-0.064	1.586	HER2-enriched	Luminal A
+10948	STARD3	False	21	0	-0.141	0.058	-0.452	1.746	HER2-enriched	Basal-like
+54474	KRT20	False	20	0	-0.158	-0.123	-0.083	1.505	HER2-enriched	Luminal A
+25803	SPDEF	False	0	25	0.392	0.359	-1.798	0.526	HER2-enriched	Basal-like
+1058	CENPA	False	25	0	-0.667	0.409	1.221	0.561	Basal-like	Luminal A
+2296	FOXC1	True	25	25	-0.238	-0.724	1.761	-0.508	Basal-like	Luminal B
+55165	CEP55	True	25	0	-0.662	0.496	1.09	0.592	Basal-like	Luminal A
+55839	CENPN	False	25	0	-0.664	0.352	1.182	0.769	Basal-like	Luminal A
+6422	SFRP1	True	25	0	0.007	-0.885	1.198	-0.437	Basal-like	Luminal B
+6790	AURKA	False	25	0	-0.657	0.652	0.833	0.732	Basal-like	Luminal A
+23650	TRIM29	False	24	0	-0.027	-0.894	1.038	0.152	Basal-like	Luminal B
