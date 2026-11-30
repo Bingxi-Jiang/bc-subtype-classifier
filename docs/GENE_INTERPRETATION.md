@@ -47,7 +47,7 @@ ANOVA's stable top 10 (FOXA1, ESR1, MLPH, AGR3, FOXC1, SPDEF, XBP1, …) are alm
 
 ## Points for the Discussion
 
-1. L1 recovers one or more markers for each subtype-defining axis without biological input; ANOVA concentrates on the single strongest axis. This explains L1 reaching full-gene macro-F1 with 25 genes versus 100 for ANOVA.
+1. L1 recovers one or more markers for each subtype-defining axis without biological input; ANOVA concentrates on the single strongest axis. This explains L1 matching full-gene mean macro-F1 with 25 genes versus 100 for ANOVA. Formal non-inferiority (corrected 95% CI above −0.02) is first reached by L1 at 50 genes; see `docs/EVALUATION.md`.
 2. L1 picks one representative among redundant genes (ERBB2 over GRB7, CENPA/AURKA over MKI67/BIRC5, FOXA1 over ESR1). Individual L1 genes are less stable across splits (Jaccard 0.64 vs 0.88 at k=25), but the *groups* are stable. Report stability at the group level.
 3. Selected genes that are not PAM50 members (e.g. STARD3, AURKA, XBP1) are often known biology from the same pathways, so non-overlap with PAM50 does not mean novel biology.
 4. Because HER2-E is not equivalent to ERBB2 status (about one-third of HER2-E tumors are not clinically HER2-positive), L1 adds ERBB2-independent HER2-E markers. G6PD has supporting literature; ZP2, MPHOSPH6 and SILC1 do not, so present them as observations needing external validation, not as discoveries.

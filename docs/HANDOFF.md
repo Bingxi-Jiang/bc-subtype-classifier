@@ -24,7 +24,7 @@ bc-subtype baseline --config configs/baselines.json \
 
 This adds `anova_<k>` and `l1_<k>` panels for k = 10/25/50/100/500 (override with `"selection_sizes"` in the config). In Python, each split's top-k genes are `rankings.query("method == 'l1' and repeat == r and fold == f and rank <= k")`. `evaluate.selected_panels` maps them to matrix columns and checks that the rankings cover exactly the fold design.
 
-**Platform differences.** Kary's reference run (`docs/validation/selected-*`) was made on macOS; Paul's baselines on Windows, with identical package versions. Logistic Regression results match; Random Forest means differ by at most 0.002 macro-F1 (fold-level up to 0.03), and no `within_0_02_of_full` conclusion changes. Report final numbers from a single machine's run. Treat the macOS run as a cross-check: mean differences much above ~0.003 for the same panel and classifier indicate a real discrepancy worth investigating.
+**Platform differences.** Kary's reference run (`docs/validation/selected-*`) was made on macOS; Paul's baselines on Windows, with identical package versions. Compared split by split with Alan's Windows run, Logistic Regression differs in 33 of 425 splits (panel means by at most 0.0013 macro-F1) and Random Forest in 132 (panel means by at most 0.0021); no `within_0_02_of_full` conclusion changes. Report final numbers from a single machine's run. Treat the macOS run as a cross-check: mean differences much above ~0.003 for the same panel and classifier indicate a real discrepancy worth investigating.
 
 `bc-subtype stability` regenerates the stability tables from the rankings without expression data.
 
