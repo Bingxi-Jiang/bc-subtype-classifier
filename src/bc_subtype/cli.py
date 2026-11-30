@@ -39,6 +39,11 @@ def main():
     interp.add_argument("--data-dir", default="data/processed")
     interp.add_argument("--validation-dir", default="docs/validation")
     interp.add_argument("--output-dir", default="results/interpretation")
+    subm = commands.add_parser(
+        "submission", help="Build the Canvas project/ folder, notebook and project.zip"
+    )
+    subm.add_argument("--data-dir", default="data/processed")
+    subm.add_argument("--output-dir", default="results/submission")
     args = parser.parse_args()
     if args.command == "download":
         download(args.raw_dir)
@@ -51,6 +56,10 @@ def main():
         print(f"Saved {len(rankings)} ranked genes to {args.output_dir}/rankings.tsv")
     elif args.command == "stability":
         print(analyze(args.rankings, args.output_dir, args.qc).to_string(index=False))
+    elif args.command == "submission":
+        from bc_subtype.submission import build  # needs the optional "submission" extra
+
+        print(json.dumps(build(args.data_dir, args.output_dir), indent=2))
     elif args.command == "interpret":
         result = interpret(args.data_dir, args.validation_dir, args.output_dir)
         print(result["consistent"].to_string(index=False))
