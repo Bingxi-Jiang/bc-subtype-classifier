@@ -92,3 +92,19 @@ For stability analysis, save selected Entrez sets for each repeat/fold and calcu
 ```
 
 Commit code/configs/docs and concise aggregate evidence. Keep source data, patient-level artifacts, generated predictions, virtual environments, and large experiment files in the ignored local directories. The downloader provides reproducible access without committing a 155 MB source file. If the source snapshot must change, update its commit/checksums and regenerate QC, fold manifests, panels, and validation evidence together.
+
+## Building the Canvas submission (project.zip)
+
+`bc-subtype submission` builds `results/submission/project.zip`: the demo notebook (executed, runs in a few seconds) and its HTML export, a 128-gene data sample of all 945 tumors, two saved logistic regression models (top 50 L1 and top 50 ANOVA genes, stored as plain arrays), the final aggregate results and figures, all source code under `src/`, and a one-line-per-file README. It reads the committed results in `docs/`, so every machine produces the same tables and figures. The zip is a generated file, so it is not committed (`results/` is ignored).
+
+Windows, in a clone that already has `.venv` and prepared data:
+
+```powershell
+git pull
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,submission]"
+.\.venv\Scripts\bc-subtype.exe submission
+```
+
+A fresh clone needs `.\scripts\setup.ps1 -Python <python.exe>` first (environment, download and prepare). On macOS or Linux, use `.venv/bin/python -m pip install -e '.[dev,submission]'` and `.venv/bin/bc-subtype submission`.
+
+Only one team member submits FinalReport.pdf and project.zip to Canvas. Rebuild the zip if any committed result changes before submission.
